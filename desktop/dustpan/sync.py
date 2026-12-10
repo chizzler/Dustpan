@@ -18,7 +18,7 @@ FEATURES = ["backfill_ack", "clock_skew"]
 MAX_SKEW_ROUNDS = 3
 
 # Device ids only the server may write. A batch holding one is refused whole.
-RESERVED_DEVICE_PREFIXES = ("agent:", "caldav:", "public:", "issues:", "calsync:", "rule:", "page:")
+RESERVED_DEVICE_PREFIXES = ("agent:", "caldav:", "public:", "issues:", "calsync:", "rule:", "page:", "form:")
 
 # Entities only their author may write; a re-seed sends back only our own.
 AUTHORED = {"comment": "author_id", "attachment": "author_id", "time_entry": "user_id"}
@@ -263,9 +263,10 @@ def migrate_account(store, user_id, account_key=None):
             ("task", "project_id"), ("task", "parent_id"), ("task", "section_id"), ("task", "series_id"),
             ("comment", "parent_id"),
         }
+        empty_or_refs = {("section", "project_id"), ("field", "project_id")}
         required_refs = {
-            ("section", "project_id"), ("field", "project_id"), ("reminder", "task_id"),
-            ("comment", "task_id"), ("time_entry", "task_id"),
+            ("reminder", "task_id"), ("comment", "task_id"), ("time_entry", "task_id"),
+            ("form", "project_id"), ("habit_tally", "series_id"),
         }
         list_refs = {
             ("task", "labels"), ("note", "labels"), ("task", "blocked_by"),
@@ -295,6 +296,13 @@ def migrate_account(store, user_id, account_key=None):
                 name = "fields." + id_map[def_id]
             elif (entity, name) in nullable_refs:
                 value = id_map.get(value) if isinstance(value, str) and value else None
+            elif (entity, name) in empty_or_refs:
+                if value == "":
+                    pass
+                elif isinstance(value, str) and value in id_map:
+                    value = id_map[value]
+                else:
+                    continue
             elif (entity, name) in required_refs:
                 if not (isinstance(value, str) and value in id_map):
                     continue
@@ -311,7 +319,7 @@ def migrate_account(store, user_id, account_key=None):
             elif (entity, name) in (("task", "rotation"), ("task", "note_mentions"), ("comment", "mentions")):
                 value = []
             elif name == "workspace_id":
-                value = None
+                value = "*" if entity == "field" and value == "*" else None
             elif name == AUTHORED.get(entity):
                 value = user_id
             elif (entity, name) == ("frame", "source") and isinstance(value, str) and ":" in value:

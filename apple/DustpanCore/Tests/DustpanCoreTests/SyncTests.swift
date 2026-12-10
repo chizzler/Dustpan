@@ -279,7 +279,7 @@ final class FakeServer: SyncServer {
     }
 
     @Test func reservedDevices() {
-        for device in ["server", "server:1", "agent:x", "caldav:x", "public:x", "rule:x", "page:x"] {
+        for device in ["server", "server:1", "agent:x", "caldav:x", "public:x", "rule:x", "page:x", "form:x"] {
             #expect(isReservedDevice(device), "\(device)")
         }
         for device in ["3c54-abcd", "assistant:x", "serverless"] {

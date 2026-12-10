@@ -195,6 +195,30 @@ private func task(_ id: String) -> TrashItem.Target { .init(entity: "task", id: 
         #expect(try store.allFields().isEmpty)
         #expect(try store.meta("user_id") == "u3")
     }
+
+    @Test func migratePreservesInboxSectionsAndGlobalFields() throws {
+        try store.transaction {
+            try store.setMeta("user_id", "u1")
+            for op in [
+                Op(id: "s1", entity: "section", entityId: "inbox-sec", field: "name", value: "Triage", ts: 1, device: "d1"),
+                Op(id: "s2", entity: "section", entityId: "inbox-sec", field: "project_id", value: "", ts: 1, device: "d1"),
+                Op(id: "f1", entity: "field", entityId: "global-field", field: "name", value: "Context", ts: 1, device: "d1"),
+                Op(id: "f2", entity: "field", entityId: "global-field", field: "project_id", value: "", ts: 1, device: "d1"),
+                Op(id: "f3", entity: "field", entityId: "global-field", field: "workspace_id", value: "*", ts: 1, device: "d1"),
+            ] {
+                try store.apply(op)
+            }
+        }
+        try migrateAccount(store, userId: "u2")
+        let sections = try store.rows("section")
+        #expect(sections.count == 1)
+        let sec = try #require(sections.values.first)
+        #expect(sec["name"] == "Triage" && sec["project_id"] == "")
+        let fields = try store.rows("field")
+        #expect(fields.count == 1)
+        let fld = try #require(fields.values.first)
+        #expect(fld["name"] == "Context" && fld["project_id"] == "" && fld["workspace_id"] == "*")
+    }
 }
 
 /// An account switch while a sync waits on the network mustn't mix the two accounts.

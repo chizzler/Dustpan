@@ -6,8 +6,8 @@ Run from the repository root:
 bash dev/recovery.sh
 ```
 
-Needs Python 3.11+, Bubblewrap, and the downloaded, checksum-verified OpenTodo v0.22.0
-Linux binary under `dev/bin/v0.22.0/`. There are no downloads or PyPI dependencies.
+Needs Python 3.11+, Bubblewrap, and the downloaded, checksum-verified OpenTodo v1.17.2
+Linux binary under `dev/bin/v1.17.2/`. There are no downloads or PyPI dependencies.
 The normal test suite remains `python3 -m unittest discover -s desktop/tests -t desktop`.
 
 The launcher creates a private directory under `dist/recovery/`, then runs the real

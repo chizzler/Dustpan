@@ -9,9 +9,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # HOST (an ssh destination) and DOMAIN come from deploy/deploy.env, which git ignores. See deploy.env.example.
 # shellcheck source=/dev/null
 [[ -f $HERE/deploy.env ]] && source "$HERE/deploy.env"
-VERSION=v0.22.0
+VERSION=v1.17.2
 ASSET=opentodo-linux-amd64
-SHA256=74c8b2276e315c2428dee06433efe361599cb3482e384ca6f3e02a6871119c9b
+SHA256=87614f63ebaeea374347c3f1575edf0ea32c63bfe8edcecb9f3e44a364be6704
 URL=https://github.com/OpenTodoApp/OpenTodo/releases/download/$VERSION/$ASSET
 
 [[ -n ${HOST:-} && -n ${DOMAIN:-} ]] || { echo "Set HOST and DOMAIN in $HERE/deploy.env first." >&2; exit 1; }

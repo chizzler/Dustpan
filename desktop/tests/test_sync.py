@@ -244,7 +244,7 @@ class SyncTest(unittest.TestCase):
         self.assertIn("clock_skew", api.requests[0]["features"])
 
     def test_reserved_devices(self):
-        for device in ("server", "server:1", "agent:x", "caldav:x", "public:x", "rule:x", "page:x"):
+        for device in ("server", "server:1", "agent:x", "caldav:x", "public:x", "rule:x", "page:x", "form:x"):
             self.assertTrue(is_reserved_device(device), device)
         for device in ("3c54-abcd", "assistant:x", "serverless"):
             self.assertFalse(is_reserved_device(device), device)
@@ -434,6 +434,30 @@ class StandaloneConnectTest(unittest.TestCase):
         self.assertEqual(self.store.device(), device)
         self.assertEqual(list(self.store.all_fields()), [])
         self.assertEqual(self.store.get_meta("user_id"), "u3")
+
+    def test_migrate_preserves_inbox_sections_and_global_fields(self):
+        with self.store.transaction():
+            self.store.set_meta("user_id", "u1")
+            for op in (
+                {"id": "s1", "entity": "section", "entityId": "inbox-sec", "field": "name", "value": "Triage", "ts": 1, "device": "d1"},
+                {"id": "s2", "entity": "section", "entityId": "inbox-sec", "field": "project_id", "value": "", "ts": 1, "device": "d1"},
+                {"id": "f1", "entity": "field", "entityId": "global-field", "field": "name", "value": "Context", "ts": 1, "device": "d1"},
+                {"id": "f2", "entity": "field", "entityId": "global-field", "field": "project_id", "value": "", "ts": 1, "device": "d1"},
+                {"id": "f3", "entity": "field", "entityId": "global-field", "field": "workspace_id", "value": "*", "ts": 1, "device": "d1"},
+            ):
+                self.store.apply(op)
+        migrate_account(self.store, "u2")
+        sections = self.store.rows("section")
+        self.assertEqual(len(sections), 1)
+        sec = next(iter(sections.values()))
+        self.assertEqual(sec.get("name"), "Triage")
+        self.assertEqual(sec.get("project_id"), "")
+        fields = self.store.rows("field")
+        self.assertEqual(len(fields), 1)
+        fld = next(iter(fields.values()))
+        self.assertEqual(fld.get("name"), "Context")
+        self.assertEqual(fld.get("project_id"), "")
+        self.assertEqual(fld.get("workspace_id"), "*")
 
 
 class AccountChangeDuringSyncTest(unittest.TestCase):

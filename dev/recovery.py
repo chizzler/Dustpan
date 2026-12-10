@@ -29,6 +29,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "http://127.0.0.1:18099"
+PINNED_VERSION = "v1.17.2"
 
 
 def require(condition, message):
@@ -753,7 +754,7 @@ def require_sandbox():
 def inside():
     require_sandbox()
     version = subprocess.check_output(["/opentodo", "version"], text=True).strip()
-    require("0.22.0" in version, f"expected pinned OpenTodo v0.22.0, got {version}")
+    require(PINNED_VERSION.lstrip("v") in version, f"expected pinned OpenTodo {PINNED_VERSION}, got {version}")
     results = []
 
     def run(name, function, limitation=None):
@@ -822,7 +823,7 @@ def main():
     if sys.argv[1:] == ["--inside"]:
         return inside()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=ROOT / "dev/bin/v0.22.0/opentodo-linux-amd64")
+    parser.add_argument("--binary", type=Path, default=ROOT / f"dev/bin/{PINNED_VERSION}/opentodo-linux-amd64")
     parser.add_argument("--output", type=Path, default=ROOT / "dist/recovery")
     parser.add_argument("--archive", type=Path, help="optional real server archive (copied before use)")
     parser.add_argument("--client-db", type=Path, help="matching real client database (SQLite snapshot before use)")

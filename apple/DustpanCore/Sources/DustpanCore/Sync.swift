@@ -298,7 +298,7 @@ func uploadOp(_ op: Op, id: String, device: String) -> Op {
 }
 
 /// Device ids only the server may write. A batch holding one is refused whole.
-let reservedDevicePrefixes = ["agent:", "caldav:", "public:", "issues:", "calsync:", "rule:", "page:"]
+let reservedDevicePrefixes = ["agent:", "caldav:", "public:", "issues:", "calsync:", "rule:", "page:", "form:"]
 
 public func isReservedDevice(_ device: String) -> Bool {
     device == "server" || device.hasPrefix("server:") || reservedDevicePrefixes.contains { device.hasPrefix($0) }

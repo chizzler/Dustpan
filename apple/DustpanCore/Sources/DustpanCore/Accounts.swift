@@ -166,9 +166,12 @@ private let nullableRefs: Set<[String]> = [
     ["project", "parent_id"], ["note", "project_id"], ["rule", "project_id"], ["task", "project_id"],
     ["task", "parent_id"], ["task", "section_id"], ["task", "series_id"], ["comment", "parent_id"],
 ]
+private let emptyOrRefs: Set<[String]> = [
+    ["section", "project_id"], ["field", "project_id"],
+]
 private let requiredRefs: Set<[String]> = [
-    ["section", "project_id"], ["field", "project_id"], ["reminder", "task_id"], ["comment", "task_id"],
-    ["time_entry", "task_id"],
+    ["reminder", "task_id"], ["comment", "task_id"], ["time_entry", "task_id"],
+    ["form", "project_id"], ["habit_tally", "series_id"],
 ]
 private let listRefs: Set<[String]> = [
     ["task", "labels"], ["note", "labels"], ["task", "blocked_by"], ["label", "manual_order"], ["view", "panels"],
@@ -254,6 +257,14 @@ public func migrateAccount(_ store: Store, userId: String, accountKey key: JSON?
                 field = "fields." + def
             } else if nullableRefs.contains(pair) {
                 value = value.string.flatMap { $0.isEmpty ? nil : ids[$0] }.map(JSON.string) ?? .null
+            } else if emptyOrRefs.contains(pair) {
+                if value.string == "" {
+                    value = .string("")
+                } else if let mapped = value.string.flatMap({ ids[$0] }) {
+                    value = .string(mapped)
+                } else {
+                    continue
+                }
             } else if requiredRefs.contains(pair) {
                 guard let mapped = value.string.flatMap({ ids[$0] }) else { continue }
                 value = .string(mapped)
@@ -268,7 +279,7 @@ public func migrateAccount(_ store: Store, userId: String, accountKey key: JSON?
             } else if [["task", "rotation"], ["task", "note_mentions"], ["comment", "mentions"]].contains(pair) {
                 value = []
             } else if field == "workspace_id" {
-                value = .null
+                value = f.entity == "field" && value.string == "*" ? .string("*") : .null
             } else if field == Syncer.authored[f.entity] {
                 value = .string(userId)
             } else if pair == ["frame", "source"], let text = value.string, let colon = text.firstIndex(of: ":") {

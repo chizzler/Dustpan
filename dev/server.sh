@@ -4,7 +4,7 @@
 # Data lives in dev/data. Delete that folder to start fresh.
 set -euo pipefail
 
-VERSION=v0.22.0
+VERSION=v1.17.2
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) ASSET=opentodo-linux-amd64 ;;
   Darwin-arm64) ASSET=opentodo-darwin-arm64 ;;
